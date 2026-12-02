@@ -34,6 +34,22 @@
     "projects": [
       {
         "enabled": true,
+        "label": "Interactive machine learning project",
+        "title": "Frame - Movie Recommender",
+        "description": "Built a movie recommender for solo viewing and movie nights. Frame turns ratings into personal picks or a group shortlist for two to six people and compares seven models on MovieLens 32M.",
+        "tags": [
+          "Recommender systems",
+          "Model evaluation",
+          "FastAPI"
+        ],
+        "linkLabel": "",
+        "url": "",
+        "highlight": false,
+        "note": "",
+        "projectId": "frame"
+      },
+      {
+        "enabled": true,
         "label": "Featured project",
         "title": "Regulatory Watch",
         "description": "Automated regulatory monitoring for a multinational bank. A practical data challenge: keeping track of regulatory developments as information changes.",
@@ -138,6 +154,22 @@
   },
   "sections": [],
   "projectDirectory": [
+    {
+      "enabled": true,
+      "label": "Interactive machine learning project",
+      "title": "Frame - Movie Recommender",
+      "description": "Built a movie recommender for solo viewing and movie nights. Frame turns ratings into personal picks or a group shortlist for two to six people and compares seven models on MovieLens 32M.",
+      "tags": [
+        "Recommender systems",
+        "Model evaluation",
+        "FastAPI"
+      ],
+      "linkLabel": "",
+      "url": "",
+      "highlight": false,
+      "note": "",
+      "projectId": "frame"
+    },
     {
       "enabled": true,
       "label": "Interactive data project",
