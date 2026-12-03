@@ -1,0 +1,28 @@
+.case-hero { padding: clamp(42px, 8vw, 94px) 0 42px; }
+.case-lede { max-width: 760px; margin: 0; color: var(--muted); font: 400 clamp(19px, 2.5vw, 29px)/1.45 Georgia, serif; }
+.case-jumps, .case-close { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 20px; }
+.case-jumps { margin-top: 24px; }
+.case-jumps a { display: grid; align-items: center; min-height: 44px; font-size: 13px; font-weight: 600; }
+.case-jumps a, .case-section a, .case-close .quiet-link { text-decoration: underline; text-underline-offset: 4px; }
+.case-section { padding: 32px 0; border-top: 1px solid var(--line); }
+.case-section p { color: var(--muted); max-width: 78ch; margin: 12px 0 0; font-size: 15px; line-height: 1.75; }
+.case-section p strong { color: var(--ink); }
+.case-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.case-card { display: flex; flex-direction: column; padding: 22px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.case-card h3 { margin: 0; font: 400 24px/1.2 Georgia, serif; }
+.case-card .quiet-link { align-self: flex-start; margin-top: auto; padding-top: 9px; font-weight: 600; }
+.case-table-wrap { margin-top: 20px; }
+.case-table { width: min(100%, 790px); border-collapse: collapse; table-layout: auto; }
+.case-table caption { text-align: left; margin-bottom: 8px; color: var(--muted); font-size: 13px; }
+.case-table th, .case-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
+.case-table th:first-child { text-align: left; }
+.case-table thead, .case-flow li { background: #e9ede7; }
+.case-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 20px 0; list-style: none; }
+.case-flow li { display: grid; gap: 4px; border: 1px solid #d7dfd4; border-radius: 6px; padding: 14px; }
+.case-flow li span { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.case-close { padding: 10px 0 38px; }
+@media (max-width: 640px) {
+    .case-columns, .case-flow { grid-template-columns: 1fr; }
+    .case-table th, .case-table td { padding: 8px 4px; font-size: 12px; }
+    .case-jumps { gap: 0 15px; }
+}

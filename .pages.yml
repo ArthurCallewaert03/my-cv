@@ -235,6 +235,16 @@
                   "required": false
                 },
                 {
+                  "name": "caseStudyUrl",
+                  "label": "Case study URL (optional)",
+                  "type": "string",
+                  "pattern": {
+                    "regex": "^(|https://[^\\s]+)$",
+                    "message": "Use a full https:// link."
+                  },
+                  "required": false
+                },
+                {
                   "name": "highlight",
                   "label": "Highlight this card",
                   "type": "boolean"
@@ -298,6 +308,16 @@
               "pattern": {
                 "regex": "^(|https://[^\\s]+|mailto:[^\\s]+)$",
                 "message": "Use a full https:// link or mailto: email link."
+              },
+              "required": false
+            },
+            {
+              "name": "caseStudyUrl",
+              "label": "Case study URL (optional)",
+              "type": "string",
+              "pattern": {
+                "regex": "^(|https://[^\\s]+)$",
+                "message": "Use a full https:// link."
               },
               "required": false
             },

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How Frame went from a Belgian beer prototype to a live, self-hosted movie recommender.">
+    <title>Building Frame | Arthur Callewaert</title>
+    <link rel="stylesheet" href="../../assets/site.css">
+    <link rel="stylesheet" href="case-study.css">
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="page">
+        <header class="header">
+            <a class="brand" href="../../" aria-label="Home"><span class="monogram">ac.</span><span class="brand-label">Arthur Callewaert</span></a>
+            <nav class="nav" aria-label="Main navigation">
+                <a href="../#project-frame">Projects</a>
+                <a class="nav-contact" href="https://frame.arthurcallewaert.com/">Try Frame</a>
+            </nav>
+        </header>
+        <main id="main" tabindex="-1">
+            <div class="case-hero">
+                <p class="section-label">Machine learning case study</p>
+                <h1>Building Frame</h1>
+                <p class="case-lede">It’s movie night. Everyone is scrolling, and nobody wants to pick. Frame turns a few familiar films into solo recommendations or a shortlist friends can vote on.</p>
+                <nav class="case-jumps" aria-label="Case study sections">
+                    <a href="#beer">The beer prototype</a>
+                    <a href="#ranking">Recommendations</a>
+                    <a href="#evaluation">Results</a>
+                    <a href="#hosting">Self-hosting</a>
+                </nav>
+            </div>
+
+            <section id="beer" class="case-section" aria-labelledby="beer-title">
+                <h2 class="section-heading" id="beer-title">The first version recommended beer</h2>
+                <p>I started with BeerAdvocate ratings and tasting profiles, then added a Belgian catalog so people could start with familiar beers. The join brought in <strong>3,221 new Belgian beer IDs</strong>, but catalog coverage and rating coverage were two different problems. For example, Frame’s beer prototype knew Tripel LeFort’s style and alcohol content, yet had no historical ratings for it in the training data.</p>
+                <p>That mattered in practice. When we tried a profile built around Stella, Jupiler, Maes and Tripel LeFort, the recommendations did not feel useful enough. Content similarity could suggest comparable styles, but adding brewery and flavor metadata did not create the shared rating histories that collaborative models need. I paused the beer prototype and reused the training and evaluation pipeline for movies, where I could test familiar titles and serve the distinct use case of choosing with friends.</p>
+            </section>
+
+            <section id="ranking" class="case-section" aria-labelledby="ranking-title">
+                <h2 class="section-heading" id="ranking-title">A useful pick for one person or six</h2>
+                <div class="case-columns">
+                    <article class="case-card">
+                        <h3>Solo recommendations</h3>
+                        <p>A new viewer might rate five films, all five stars. That is a useful signal about their favorites and a weak basis for fitting a new latent profile. I compared seven models and made EASE blend the default. It combines regularized movie associations with item k-NN, falls back when a title lacks usable signals, and shows its evidence when a visitor asks why. <a href="https://arxiv.org/abs/1905.03375">Steck’s EASE paper</a>.</p>
+                        <a class="quiet-link" href="https://frame.arthurcallewaert.com/#discover">Try Solo Picks ↗</a>
+                    </article>
+                    <article class="case-card">
+                        <h3>Movie Night</h3>
+                        <p>A high average can hide a film that one person would strongly prefer to skip. I convert each person’s scores into percentiles over the same candidate pool, after excluding films anyone already rated. The default ranking gives 60% weight to average fit and 40% to the lowest fit. The shortlist shows each friend’s fit and lets them vote.</p>
+                        <a class="quiet-link" href="https://frame.arthurcallewaert.com/#movie-night">Try Movie Night ↗</a>
+                    </article>
+                </div>
+            </section>
+
+            <section id="evaluation" class="case-section" aria-labelledby="evaluation-title">
+                <h2 class="section-heading" id="evaluation-title">How I checked whether it worked</h2>
+                <p>MovieLens 32M provides about 32 million ratings. I sampled complete histories for 10,000 users, kept all 87,585 titles searchable and fit the saved run on 924,998 ratings. I split the histories by time, used validation to choose settings, held back later ratings for testing, and used only tags available by the training cutoff. <a href="https://doi.org/10.1145/2827872">MovieLens data citation</a>.</p>
+                <div class="case-table-wrap">
+                    <table class="case-table">
+                        <caption>NDCG@10 on held-out ratings. Higher scores put relevant films closer to the top.</caption>
+                        <thead><tr><th scope="col">Viewer cohort</th><th scope="col">Viewers</th><th scope="col">Item k-NN</th><th scope="col">EASE blend</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">Established viewers</th><td>153</td><td>0.1183</td><td><strong>0.2234</strong></td></tr>
+                            <tr><th scope="row">New profile, three ratings</th><td>54</td><td>0.0559</td><td><strong>0.0700</strong></td></tr>
+                            <tr><th scope="row">New profile, five ratings</th><td>54</td><td>0.0632</td><td><strong>0.0817</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p>Established viewers saw the biggest gain. The five-rating improvement was smaller, with a paired 95% bootstrap interval of about +0.002 to +0.038. These results measure individual rankings on the MovieLens sample. The next open question is whether real groups prefer the balanced shortlist and reach a decision faster.</p>
+                <p>The dashboard lets readers change the cohort, list length, metric and baseline. I added a <a href="https://frame.arthurcallewaert.com/#guide">Models &amp; Metrics guide</a> and a <a href="https://frame.arthurcallewaert.com/#data">Data view</a> so they can trace the numbers back to the model run and split.</p>
+                <a class="quiet-link" href="https://frame.arthurcallewaert.com/#benchmark">Explore Model Comparison ↗</a>
+            </section>
+
+            <section id="hosting" class="case-section" aria-labelledby="hosting-title">
+                <h2 class="section-heading" id="hosting-title">Running the full app on a phone I own</h2>
+                <p>I wanted visitors to try the same app I ran locally, without renting a compute server. The portfolio is a static site, while Frame needs a Python process and about 214 MB of deployment files, mostly trained model data. I kept training offline, packaged both saved runs, and served them with FastAPI on my Android phone through Homedroid.</p>
+                <ol class="case-flow" aria-label="How a visitor reaches Frame">
+                    <li><strong>Portfolio</strong><span>Visitors follow Try Frame</span></li>
+                    <li><strong>Cloudflare Tunnel</strong><span>Public HTTPS reaches the app</span></li>
+                    <li><strong>Homedroid</strong><span>FastAPI scores with saved models</span></li>
+                </ol>
+                <p>The biggest deployment hurdle was dependency compatibility. Homedroid runs Alpine Linux on ARM. The pinned scikit-learn release had no matching prebuilt wheel, so I compiled it on the phone using Homedroid’s deployment worker. An early attempt tied the build to a browser terminal, and the build stopped when that terminal disconnected. Running it in the worker let it finish independently.</p>
+                <p>I routed a dedicated public hostname to Frame’s app port and verified solo recommendations, explanations, group shortlists, both saved runs and the benchmark over HTTPS before linking it from the CV. The phone and my home connection now handle the serving workload, so there is no rented compute instance and availability depends on my hardware and network. <a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/">Cloudflare Tunnel documentation</a>.</p>
+            </section>
+
+            <div class="case-close">
+                <a class="button button-primary" href="https://frame.arthurcallewaert.com/">Try Frame ↗</a>
+                <a class="quiet-link" href="../#project-frame">Back to portfolio projects</a>
+            </div>
+        </main>
+        <footer>Arthur Callewaert</footer>
+    </div>
+</body>
+</html>

@@ -80,7 +80,15 @@
         const id = text(item.projectId).trim();
         if (id && heading === 'h2') card.id = 'project-' + id;
         const more = link({label:item.linkLabel,url:item.url});
-        if (more) card.append(more);
+        const caseStudy = link({label:'Read case study',url:item.caseStudyUrl});
+        if (caseStudy) {
+          const links = el('div', 'project-links');
+          if (more) links.append(more);
+          links.append(caseStudy);
+          card.append(links);
+        } else if (more) {
+          card.append(more);
+        }
         if (text(item.note)) card.append(el('span','award-note',item.note));
         return card;
       });
