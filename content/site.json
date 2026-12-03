@@ -42,8 +42,8 @@
           "Model evaluation",
           "FastAPI"
         ],
-        "linkLabel": "",
-        "url": "",
+        "linkLabel": "Try Frame",
+        "url": "https://frame.arthurcallewaert.com/",
         "highlight": false,
         "note": "",
         "projectId": "frame"
@@ -164,8 +164,8 @@
         "Model evaluation",
         "FastAPI"
       ],
-      "linkLabel": "",
-      "url": "",
+      "linkLabel": "Try Frame",
+      "url": "https://frame.arthurcallewaert.com/",
       "highlight": false,
       "note": "",
       "projectId": "frame"
