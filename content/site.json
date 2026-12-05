@@ -157,6 +157,23 @@
   "projectDirectory": [
     {
       "enabled": true,
+      "label": "Hobby computer vision project",
+      "title": "Age Studio",
+      "description": "A webcam dashboard that estimates apparent age with MiVOLO v2. The model runs in your browser and camera frames stay on your device.",
+      "tags": [
+        "Computer vision",
+        "ONNX Runtime Web",
+        "Webcam"
+      ],
+      "linkLabel": "Try Age Studio",
+      "url": "https://arthurcallewaert.com/projects/age-studio/",
+      "highlight": false,
+      "note": "",
+      "caseStudyUrl": "",
+      "projectId": "age-studio"
+    },
+    {
+      "enabled": true,
       "label": "Interactive machine learning project",
       "title": "Frame - Movie Recommender",
       "description": "Built a movie recommender for solo viewing and movie nights. Frame turns ratings into personal picks or a group shortlist for two to six people and compares seven models on MovieLens 32M.",
