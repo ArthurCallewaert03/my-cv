@@ -1,6 +1,10 @@
 "use strict";
 
 const video = document.querySelector("#video");
+const photo = document.querySelector("#photo");
+const photoInput = document.querySelector("#photo-input");
+const photoChoose = document.querySelector("#photo-choose");
+const photoClear = document.querySelector("#photo-clear");
 const stage = document.querySelector(".stage");
 const videoWrap = document.querySelector("#video-wrap");
 const empty = document.querySelector("#empty");
@@ -19,6 +23,7 @@ const useBrowserInference = document.documentElement.dataset.inference === "brow
 const canvas = document.createElement("canvas");
 const context = canvas.getContext("2d", { alpha: false });
 let session;
+let photoRequest;
 let stream;
 let timer;
 let cameraListRequest = 0;
@@ -34,14 +39,16 @@ async function loadModel(signal) {
 }
 
 function fitPreview() {
-  if (!video.videoWidth || !video.videoHeight) return;
-  const scale = Math.min(stage.clientWidth / video.videoWidth, stage.clientHeight / video.videoHeight);
-  videoWrap.style.width = `${video.videoWidth * scale}px`;
-  videoWrap.style.height = `${video.videoHeight * scale}px`;
+  const width = photo.hidden ? video.videoWidth : photo.width;
+  const height = photo.hidden ? video.videoHeight : photo.height;
+  if (!width || !height) return;
+  const scale = Math.min(stage.clientWidth / width, stage.clientHeight / height);
+  videoWrap.style.width = `${width * scale}px`;
+  videoWrap.style.height = `${height * scale}px`;
 }
 
 function updateMirror() {
-  videoWrap.classList.toggle("mirrored", mirror.checked);
+  videoWrap.classList.toggle("mirrored", photo.hidden && mirror.checked);
 }
 
 async function refreshCameras() {
@@ -68,13 +75,21 @@ async function refreshCameras() {
   cameraSelect.disabled = options.length === 0;
 }
 
-function stopCamera(message = "Waiting for the camera.") {
+function resetInput(message = "Waiting for a camera or photo.") {
   session?.abort();
   session = undefined;
+  photoRequest?.abort();
+  photoRequest = undefined;
   clearTimeout(timer);
   stream?.getTracks().forEach(track => track.stop());
   stream = undefined;
   video.srcObject = null;
+  video.hidden = true;
+  photo.hidden = true;
+  photo.width = 0;
+  photoClear.hidden = true;
+  mirror.disabled = false;
+  updateMirror();
   videoWrap.hidden = true;
   empty.hidden = false;
   faceBox.hidden = true;
@@ -95,14 +110,14 @@ async function post(path, signal, frame) {
   return result;
 }
 
-function showPrediction(result) {
+function showPrediction(result, fromPhoto = false) {
   latency.textContent = `${result.elapsedMs} ms`;
   if (result.age === null || !Number.isFinite(result.age) || !result.face) {
     recentAges.length = 0;
     age.textContent = "—";
-    faceStatus.textContent = "Searching";
+    faceStatus.textContent = fromPhoto ? "Not detected" : "Searching";
     faceBox.hidden = true;
-    feedback.textContent = "Look toward the camera in good light.";
+    feedback.textContent = fromPhoto ? "No face found. Try a clearer, front-facing photo." : "Look toward the camera in good light.";
     return;
   }
 
@@ -115,7 +130,7 @@ function showPrediction(result) {
   const median = (ordered[Math.floor((ordered.length - 1) / 2)] + ordered[Math.floor(ordered.length / 2)]) / 2;
   age.textContent = String(Math.max(0, Math.round(median)));
   faceStatus.textContent = "Detected";
-  feedback.textContent = "Live estimate from your camera.";
+  feedback.textContent = fromPhoto ? "Estimate from your photo." : "Live estimate from your camera.";
 
   faceBox.style.left = `${x * 100}%`;
   faceBox.style.top = `${y * 100}%`;
@@ -136,25 +151,68 @@ async function scan(current, browserModel) {
   if (current.signal.aborted) return;
   try {
     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-      const scale = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
-      canvas.width = Math.round(video.videoWidth * scale);
-      canvas.height = Math.round(video.videoHeight * scale);
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-      let result;
-      if (browserModel) {
-        result = await browserModel.predict(canvas);
-      } else {
-        const frame = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.86));
-        if (current.signal.aborted) return;
-        if (!frame) throw new Error("The browser could not capture a camera frame.");
-        result = await post("/api/predict", current.signal, frame);
-      }
+      drawFrame(context, video, video.videoWidth, video.videoHeight);
+      const result = await predictFrame(canvas, browserModel, current.signal);
       if (current.signal.aborted) return;
       showPrediction(result);
     }
     timer = setTimeout(() => scan(current, browserModel), 450);
   } catch (error) {
-    if (!current.signal.aborted) stopCamera(error.message);
+    if (!current.signal.aborted) resetInput(error.message);
+  }
+}
+
+function drawFrame(target, source, width, height) {
+  const scale = Math.min(1, 640 / Math.max(width, height));
+  target.canvas.width = Math.max(1, Math.round(width * scale));
+  target.canvas.height = Math.max(1, Math.round(height * scale));
+  target.drawImage(source, 0, 0, target.canvas.width, target.canvas.height);
+}
+
+async function predictFrame(source, browserModel, signal) {
+  if (browserModel) return browserModel.predict(source);
+  const frame = await new Promise(resolve => source.toBlob(resolve, "image/jpeg", 0.86));
+  if (signal.aborted) return;
+  if (!frame) throw new Error("The browser could not prepare the image.");
+  return post("/api/predict", signal, frame);
+}
+
+async function analyzePhoto(file) {
+  resetInput("Opening your photo.");
+  const current = new AbortController();
+  photoRequest = current;
+  photoClear.hidden = false;
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    if (!current.signal.aborted) resetInput("This photo could not be opened. Try a JPG, PNG, or WebP file.");
+    return;
+  }
+  try {
+    if (current.signal.aborted) return;
+    const frame = document.createElement("canvas");
+    drawFrame(frame.getContext("2d", { alpha: false }), bitmap, bitmap.width, bitmap.height);
+    photo.width = frame.width;
+    photo.height = frame.height;
+    photo.getContext("2d").drawImage(frame, 0, 0);
+    photo.hidden = false;
+    videoWrap.hidden = false;
+    empty.hidden = true;
+    mirror.disabled = true;
+    updateMirror();
+    fitPreview();
+    cameraState.textContent = "Photo selected";
+    feedback.textContent = "Loading MiVOLO. The first run downloads about 118 MB.";
+    const browserModel = await loadModel(current.signal);
+    if (current.signal.aborted) return;
+    feedback.textContent = "Analyzing your photo.";
+    const result = await predictFrame(frame, browserModel, current.signal);
+    if (!current.signal.aborted) showPrediction(result, true);
+  } catch (error) {
+    if (!current.signal.aborted) feedback.textContent = error.message;
+  } finally {
+    bitmap.close();
   }
 }
 
@@ -163,6 +221,7 @@ async function startCamera({ switching = false } = {}) {
     feedback.textContent = "Open this dashboard at its local address in a browser with camera support.";
     return;
   }
+  resetInput();
   const current = new AbortController();
   const deviceId = cameraSelect.value;
   session = current;
@@ -181,7 +240,7 @@ async function startCamera({ switching = false } = {}) {
     for (const track of camera.getVideoTracks()) {
       track.addEventListener("ended", () => {
         if (session !== current) return;
-        stopCamera("The camera disconnected. Choose an available camera and start it again.");
+        resetInput("The camera disconnected. Choose an available camera and start it again.");
         refreshCameras();
       });
     }
@@ -189,6 +248,7 @@ async function startCamera({ switching = false } = {}) {
     video.srcObject = camera;
     await video.play();
     if (current.signal.aborted) return;
+    video.hidden = false;
     videoWrap.hidden = false;
     empty.hidden = true;
     fitPreview();
@@ -207,16 +267,25 @@ async function startCamera({ switching = false } = {}) {
       NotReadableError: "The camera is unavailable. Close other apps using it and try again.",
       OverconstrainedError: "The selected camera is unavailable. Choose another camera and try again.",
     };
-    stopCamera(cameraErrors[error.name] ?? error.message);
+    resetInput(cameraErrors[error.name] ?? error.message);
     refreshCameras();
   }
 }
 
-toggle.addEventListener("click", () => session ? stopCamera() : startCamera());
+toggle.addEventListener("click", () => session ? resetInput() : startCamera());
 cameraSelect.addEventListener("change", () => {
   if (!session) return;
-  stopCamera();
   startCamera({ switching: true });
+});
+photoChoose.addEventListener("click", () => photoInput.click());
+photoInput.addEventListener("change", () => {
+  const [file] = photoInput.files;
+  photoInput.value = "";
+  if (file) analyzePhoto(file);
+});
+photoClear.addEventListener("click", () => {
+  resetInput();
+  photoChoose.focus();
 });
 mediaDevices?.addEventListener("devicechange", refreshCameras);
 document.addEventListener("visibilitychange", () => {
@@ -225,6 +294,6 @@ document.addEventListener("visibilitychange", () => {
 mirror.addEventListener("change", updateMirror);
 video.addEventListener("resize", fitPreview);
 new ResizeObserver(fitPreview).observe(stage);
-window.addEventListener("pagehide", () => stopCamera());
+window.addEventListener("pagehide", () => resetInput());
 updateMirror();
 refreshCameras();

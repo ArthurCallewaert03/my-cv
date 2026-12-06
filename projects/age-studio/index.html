@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Age Studio — Webcam Age Estimation</title>
+  <title>Age Studio — Camera and Photo Age Estimation</title>
   <link rel="stylesheet" href="./app.css">
   <script src="./app.js" defer></script>
 </head>
@@ -16,25 +16,31 @@
   </header>
   <main>
     <div class="heading">
-      <h1>Webcam age<br class="mobile-break"> estimation</h1>
-      <p>Get a live estimate of how old you look on camera.</p>
+      <h1>Age estimation</h1>
+      <p>Estimate how old you look on camera or in a photo.</p>
     </div>
     <div class="dashboard">
       <section class="panel camera-panel" aria-labelledby="camera-title">
         <div class="panel-heading">
-          <h2 id="camera-title">Camera preview</h2>
+          <h2 id="camera-title">Preview</h2>
           <span class="camera-state" id="camera-state">Camera off</span>
         </div>
         <div class="stage">
           <div class="empty" id="empty">
             <div class="viewfinder" aria-hidden="true"><span class="camera-icon"></span></div>
-            <p>Your camera is off</p>
-            <span>Start the camera to see your live preview.</span>
+            <p>Choose an input</p>
+            <span>Start the camera or choose a photo.</span>
           </div>
           <div class="video-wrap" id="video-wrap" hidden>
-            <video id="video" playsinline muted></video>
+            <video id="video" playsinline muted hidden></video>
+            <canvas id="photo" role="img" aria-label="Selected photo" hidden></canvas>
             <div id="face-box" class="face-box" hidden aria-hidden="true"></div>
           </div>
+        </div>
+        <div class="photo-actions">
+          <button type="button" class="secondary" id="photo-choose">Choose photo</button>
+          <input type="file" id="photo-input" accept="image/*" hidden>
+          <button type="button" class="secondary" id="photo-clear" hidden>Clear photo</button>
         </div>
         <div class="camera-actions">
           <label class="camera-picker" for="camera-select">
@@ -55,7 +61,7 @@
         <section class="panel estimate" aria-labelledby="estimate-title">
           <h2 id="estimate-title">Estimated age</h2>
           <div class="reading"><span id="age">—</span><span class="unit">years</span></div>
-          <p class="feedback" id="feedback" role="status">Waiting for the camera.</p>
+          <p class="feedback" id="feedback" role="status">Waiting for a camera or photo.</p>
           <dl class="stats">
             <div><dt>Face</dt><dd id="face-status">—</dd></div>
             <div><dt>Processing time</dt><dd id="latency">—</dd></div>
@@ -64,7 +70,7 @@
         <section class="panel model" aria-labelledby="model-title">
           <h2 id="model-title">Model</h2>
           <a href="https://huggingface.co/iitolstykh/mivolo_v2" target="_blank" rel="noopener noreferrer">MiVOLO v2</a>
-          <p>Age estimation runs on this device. Camera frames stay here.</p>
+          <p>Age estimation runs on this device. Camera frames and photos stay here.</p>
         </section>
       </div>
     </div>
