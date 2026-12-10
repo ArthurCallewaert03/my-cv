@@ -196,6 +196,25 @@
 .project-details { grid-template-columns: 1fr; max-width: 78ch; }
 .project-details article { scroll-margin-top: 5rem; }
 
+.project-screenshot {
+    width: 100%;
+    margin: 20px 0 0;
+}
+.project-screenshot a { display: block; }
+.project-screenshot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+.project-screenshot figcaption {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
 .project-gallery {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));

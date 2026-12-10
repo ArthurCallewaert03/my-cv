@@ -236,6 +236,11 @@
       "highlight": true,
       "note": "",
       "projectId": "data-for-good",
+      "screenshot": {
+        "image": "assets/uploads/images/data-for-good/knowledge-graph.jpeg",
+        "alt": "MSF Knowledge Graph with a selected document connected to related documents and a sidebar listing similar documents.",
+        "caption": "The MSF knowledge graph lets users select a document and follow links to related reports, protocols, and case studies."
+      },
       "photos": [
         {
           "image": "assets/uploads/images/data-for-good/d4gc-8604.webp",

@@ -337,6 +337,35 @@
               "type": "string"
             },
             {
+              "name": "screenshot",
+              "label": "Project screenshot",
+              "type": "object",
+              "fields": [
+                {
+                  "name": "image",
+                  "label": "Screenshot",
+                  "type": "image",
+                  "options": {
+                    "media": "images"
+                  },
+                  "required": false
+                },
+                {
+                  "name": "alt",
+                  "label": "Screenshot description for screen readers",
+                  "type": "string",
+                  "required": false
+                },
+                {
+                  "name": "caption",
+                  "label": "Screenshot caption",
+                  "type": "string",
+                  "required": false
+                }
+              ],
+              "required": false
+            },
+            {
               "name": "photos",
               "label": "Project photos",
               "type": "object",

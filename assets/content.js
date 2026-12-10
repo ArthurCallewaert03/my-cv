@@ -66,21 +66,27 @@
     });
   }
 
+  function projectImage(photo) {
+    const url = assetURL(photo.image, ['jpg', 'jpeg', 'png', 'webp']);
+    const alt = text(photo.alt).trim();
+    if (!url || !alt) return null;
+    const image = el('img');
+    image.src = url;
+    image.alt = alt;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    const fullSize = el('a');
+    fullSize.href = url;
+    fullSize.append(image);
+    return fullSize;
+  }
+
   function projectGallery(photos) {
     const gallery = el('ul', 'project-gallery');
     gallery.setAttribute('aria-label', 'Project photos');
     for (const photo of items(photos).map(object)) {
-      const url = assetURL(photo.image, ['jpg', 'jpeg', 'png', 'webp']);
-      const alt = text(photo.alt).trim();
-      if (!url || !alt) continue;
-      const image = el('img');
-      image.src = url;
-      image.alt = alt;
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      const fullSize = el('a');
-      fullSize.href = url;
-      fullSize.append(image);
+      const fullSize = projectImage(photo);
+      if (!fullSize) continue;
       const entry = el('li');
       entry.append(fullSize);
       gallery.append(entry);
@@ -103,7 +109,6 @@
         if (id && heading === 'h2') card.id = 'project-' + id;
         const more = link({label:item.linkLabel,url:item.url});
         const caseStudy = link({label:'Read case study',url:item.caseStudyUrl});
-        const photos = heading === 'h2' ? projectGallery(item.photos) : null;
         const photoLink = photoProjectIds.includes(id)
           ? el('a', 'quiet-link', 'View photos')
           : null;
@@ -121,7 +126,18 @@
           card.append(more);
         }
         if (text(item.note)) card.append(el('span','award-note',item.note));
-        if (photos?.children.length) card.append(photos);
+        if (heading === 'h2') {
+          const screenshot = object(item.screenshot);
+          const screenshotLink = projectImage(screenshot);
+          if (screenshotLink) {
+            const figure = el('figure', 'project-screenshot');
+            figure.append(screenshotLink);
+            if (text(screenshot.caption).trim()) figure.append(el('figcaption', '', screenshot.caption));
+            card.append(figure);
+          }
+          const photos = projectGallery(item.photos);
+          if (photos.children.length) card.append(photos);
+        }
         return card;
       });
       q('.work-grid').replaceChildren(...projects);
@@ -184,7 +200,7 @@
     setText('.other-work', work.note);
     const photoProjectIds = items(data.projectDirectory)
       .map(object)
-      .filter(item => item.enabled !== false && items(item.photos).length)
+      .filter(item => item.enabled !== false && (items(item.photos).length || object(item.screenshot).image))
       .map(item => text(item.projectId).trim())
       .filter(Boolean);
     renderProjects(work, 'h3', photoProjectIds);
