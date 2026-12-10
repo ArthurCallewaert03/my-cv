@@ -335,6 +335,29 @@
               "name": "projectId",
               "label": "Project ID for homepage links (keep stable)",
               "type": "string"
+            },
+            {
+              "name": "photos",
+              "label": "Project photos",
+              "type": "object",
+              "list": true,
+              "fields": [
+                {
+                  "name": "image",
+                  "label": "Photo",
+                  "type": "image",
+                  "options": {
+                    "media": "images"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "alt",
+                  "label": "Photo description for screen readers",
+                  "type": "string",
+                  "required": true
+                }
+              ]
             }
           ],
           "list": true

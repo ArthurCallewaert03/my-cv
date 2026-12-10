@@ -66,7 +66,29 @@
     });
   }
 
-  function renderProjects(work, heading) {
+  function projectGallery(photos) {
+    const gallery = el('ul', 'project-gallery');
+    gallery.setAttribute('aria-label', 'Project photos');
+    for (const photo of items(photos).map(object)) {
+      const url = assetURL(photo.image, ['jpg', 'jpeg', 'png', 'webp']);
+      const alt = text(photo.alt).trim();
+      if (!url || !alt) continue;
+      const image = el('img');
+      image.src = url;
+      image.alt = alt;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      const fullSize = el('a');
+      fullSize.href = url;
+      fullSize.append(image);
+      const entry = el('li');
+      entry.append(fullSize);
+      gallery.append(entry);
+    }
+    return gallery;
+  }
+
+  function renderProjects(work, heading, photoProjectIds = []) {
     if (Array.isArray(work.projects)) {
       const projects = items(work.projects).map(object).filter(item => item.enabled !== false && text(item.title).trim()).map(item => {
         const card = el('article', 'project' + (item.highlight === true ? ' award' : ''));
@@ -81,15 +103,25 @@
         if (id && heading === 'h2') card.id = 'project-' + id;
         const more = link({label:item.linkLabel,url:item.url});
         const caseStudy = link({label:'Read case study',url:item.caseStudyUrl});
-        if (caseStudy) {
+        const photos = heading === 'h2' ? projectGallery(item.photos) : null;
+        const photoLink = photoProjectIds.includes(id)
+          ? el('a', 'quiet-link', 'View photos')
+          : null;
+        if (photoLink) {
+          photoLink.href = new URL('projects/#project-' + encodeURIComponent(id), root).href;
+          photoLink.setAttribute('aria-label', 'View photos from ' + text(item.title));
+        }
+        if (caseStudy || photoLink) {
           const links = el('div', 'project-links');
           if (more) links.append(more);
-          links.append(caseStudy);
+          if (caseStudy) links.append(caseStudy);
+          if (photoLink) links.append(photoLink);
           card.append(links);
         } else if (more) {
           card.append(more);
         }
         if (text(item.note)) card.append(el('span','award-note',item.note));
+        if (photos?.children.length) card.append(photos);
         return card;
       });
       q('.work-grid').replaceChildren(...projects);
@@ -150,7 +182,12 @@
     q('.nav a[href="#work"]').hidden = work.enabled === false;
     setText('#work-title', work.title);
     setText('.other-work', work.note);
-    renderProjects(work, 'h3');
+    const photoProjectIds = items(data.projectDirectory)
+      .map(object)
+      .filter(item => item.enabled !== false && items(item.photos).length)
+      .map(item => text(item.projectId).trim())
+      .filter(Boolean);
+    renderProjects(work, 'h3', photoProjectIds);
     const about = object(data.about);
     q('#about').hidden = about.enabled === false;
     q('.nav a[href="#about"]').hidden = about.enabled === false;

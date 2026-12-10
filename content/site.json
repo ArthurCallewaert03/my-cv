@@ -235,7 +235,65 @@
       "url": "https://dataforgood.be/",
       "highlight": true,
       "note": "",
-      "projectId": "data-for-good"
+      "projectId": "data-for-good",
+      "photos": [
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-8604.webp",
+          "alt": "The winning team poses onstage with its prize."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-7722.webp",
+          "alt": "Attendees fill the room for a presentation at the challenge."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-7857.webp",
+          "alt": "Participants work around a table with laptops and phones."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-7893.webp",
+          "alt": "A speaker addresses participants gathered around a workshop table."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-7895.webp",
+          "alt": "Workshop participants take notes and work on laptops."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-7907.webp",
+          "alt": "Participants talk around a table during the workshop."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-8245.webp",
+          "alt": "Two participants smile while working at a laptop."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-8314.webp",
+          "alt": "Four team members present their project at the front of the room."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-8318.webp",
+          "alt": "The team presents its project beside a screen."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-8329.webp",
+          "alt": "A participant leans over a table to set up a laptop."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-8331.webp",
+          "alt": "Participants work at a table beneath a Daikin banner."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-8342.webp",
+          "alt": "Three people watch a presentation from a table with open laptops."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-8593.webp",
+          "alt": "An attendee walks down the aisle in a black-and-white photo."
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-8597.webp",
+          "alt": "The winning team receives its prize onstage."
+        }
+      ]
     },
     {
       "enabled": true,

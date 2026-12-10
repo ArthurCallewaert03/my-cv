@@ -195,3 +195,22 @@
 
 .project-details { grid-template-columns: 1fr; max-width: 78ch; }
 .project-details article { scroll-margin-top: 5rem; }
+
+.project-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 12px;
+    width: 100%;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.project-gallery a { display: block; border-radius: 6px; }
+.project-gallery a:focus-visible { outline-offset: 3px; }
+.project-gallery img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: inherit;
+}
