@@ -66,29 +66,98 @@
     });
   }
 
-  function projectImage(photo) {
+  function projectMedia(photo) {
     const url = assetURL(photo.image, ['jpg', 'jpeg', 'png', 'webp']);
     const alt = text(photo.alt).trim();
-    if (!url || !alt) return null;
+    return url && alt ? {url, alt, caption: text(photo.caption).trim(), featured: photo.featured === true} : null;
+  }
+
+  function createProjectViewer() {
+    const dialog = el('dialog', 'project-viewer');
+    dialog.setAttribute('aria-label', 'Project image viewer');
+    const back = el('button', 'button button-secondary', 'Go back');
+    const previous = el('button', 'button button-secondary', 'Previous image');
+    const next = el('button', 'button button-secondary', 'Next image');
+    for (const button of [back, previous, next]) button.type = 'button';
+    back.autofocus = true;
+
+    const header = el('div', 'project-viewer-header');
+    const position = el('span', 'project-viewer-position');
+    header.append(back, position);
     const image = el('img');
-    image.src = url;
-    image.alt = alt;
+    const caption = el('p', 'project-viewer-caption');
+    const details = el('div', 'project-viewer-footer');
+    details.append(previous, caption, next);
+    const announcement = el('span', 'project-viewer-announcement');
+    announcement.setAttribute('role', 'status');
+    dialog.append(header, image, details, announcement);
+    document.body.append(dialog);
+
+    let images = [];
+    let index = 0;
+    let opener;
+    function showImage() {
+      const current = images[index];
+      image.alt = current.alt;
+      image.src = current.url;
+      position.textContent = (index + 1) + ' / ' + images.length;
+      caption.textContent = current.caption || current.alt;
+      announcement.textContent = 'Image ' + (index + 1) + ' of ' + images.length + '. ' + caption.textContent;
+    }
+    function move(step) {
+      if (images.length < 2) return;
+      index = (index + step + images.length) % images.length;
+      showImage();
+    }
+    back.addEventListener('click', () => dialog.close());
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    dialog.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        move(event.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
+    dialog.addEventListener('close', () => opener?.focus({preventScroll: true}));
+
+    return (group, selected, trigger) => {
+      images = group;
+      index = images.indexOf(selected);
+      opener = trigger;
+      previous.disabled = next.disabled = images.length < 2;
+      showImage();
+      dialog.showModal();
+    };
+  }
+
+  let projectViewer;
+  function projectImage(photo, group) {
+    const image = el('img');
+    image.src = photo.url;
+    image.alt = photo.alt;
     image.loading = 'lazy';
     image.decoding = 'async';
     const fullSize = el('a');
-    fullSize.href = url;
+    fullSize.href = photo.url;
     fullSize.append(image);
+    if (typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function') {
+      fullSize.setAttribute('aria-haspopup', 'dialog');
+      fullSize.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        projectViewer ??= createProjectViewer();
+        projectViewer(group, photo, fullSize);
+      });
+    }
     return fullSize;
   }
 
-  function projectGallery(photos) {
+  function projectGallery(photos, group) {
     const gallery = el('ul', 'project-gallery');
     gallery.setAttribute('aria-label', 'Project photos');
-    for (const photo of items(photos).map(object)) {
-      const fullSize = projectImage(photo);
-      if (!fullSize) continue;
+    for (const photo of photos) {
       const entry = el('li');
-      entry.append(fullSize);
+      entry.append(projectImage(photo, group));
       gallery.append(entry);
     }
     return gallery;
@@ -110,6 +179,10 @@
         const more = link({label:item.linkLabel,url:item.url});
         const caseStudy = link({label:'Read case study',url:item.caseStudyUrl});
         const detail = directory.get(id);
+        const media = heading === 'h2' ? item : object(detail);
+        const photos = items(media.photos).map(object).map(projectMedia).filter(Boolean);
+        const screenshot = projectMedia(object(media.screenshot));
+        const group = screenshot ? [...photos, screenshot] : photos;
         const photoLink = detail
           ? el('a', 'quiet-link', 'View photos')
           : null;
@@ -117,15 +190,11 @@
           photoLink.href = new URL('projects/#project-' + encodeURIComponent(id), root).href;
           photoLink.setAttribute('aria-label', 'View photos from ' + text(item.title));
           const previews = el('div', 'project-previews');
-          const photos = items(detail.photos).map(object)
-            .filter(photo => photo.featured === true)
-            .map(projectImage)
-            .filter(Boolean);
-          previews.append(...photos);
-          const screenshot = projectImage(object(detail.screenshot));
+          previews.append(...photos.filter(photo => photo.featured).map(photo => projectImage(photo, group)));
           if (screenshot) {
-            screenshot.classList.add('project-preview-screenshot');
-            previews.append(screenshot);
+            const screenshotLink = projectImage(screenshot, group);
+            screenshotLink.classList.add('project-preview-screenshot');
+            previews.append(screenshotLink);
           }
           if (previews.children.length) card.append(previews);
         }
@@ -140,16 +209,13 @@
         }
         if (text(item.note)) card.append(el('span','award-note',item.note));
         if (heading === 'h2') {
-          const screenshot = object(item.screenshot);
-          const screenshotLink = projectImage(screenshot);
-          if (screenshotLink) {
+          if (screenshot) {
             const figure = el('figure', 'project-screenshot');
-            figure.append(screenshotLink);
-            if (text(screenshot.caption).trim()) figure.append(el('figcaption', '', screenshot.caption));
+            figure.append(projectImage(screenshot, group));
+            if (screenshot.caption) figure.append(el('figcaption', '', screenshot.caption));
             card.append(figure);
           }
-          const photos = projectGallery(item.photos);
-          if (photos.children.length) card.append(photos);
+          if (photos.length) card.append(projectGallery(photos, group));
         }
         return card;
       });
