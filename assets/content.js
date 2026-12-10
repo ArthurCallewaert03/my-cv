@@ -94,7 +94,7 @@
     return gallery;
   }
 
-  function renderProjects(work, heading, photoProjectIds = []) {
+  function renderProjects(work, heading, directory = new Map()) {
     if (Array.isArray(work.projects)) {
       const projects = items(work.projects).map(object).filter(item => item.enabled !== false && text(item.title).trim()).map(item => {
         const card = el('article', 'project' + (item.highlight === true ? ' award' : ''));
@@ -109,12 +109,25 @@
         if (id && heading === 'h2') card.id = 'project-' + id;
         const more = link({label:item.linkLabel,url:item.url});
         const caseStudy = link({label:'Read case study',url:item.caseStudyUrl});
-        const photoLink = photoProjectIds.includes(id)
+        const detail = directory.get(id);
+        const photoLink = detail
           ? el('a', 'quiet-link', 'View photos')
           : null;
         if (photoLink) {
           photoLink.href = new URL('projects/#project-' + encodeURIComponent(id), root).href;
           photoLink.setAttribute('aria-label', 'View photos from ' + text(item.title));
+          const previews = el('div', 'project-previews');
+          const photos = items(detail.photos).map(object)
+            .filter(photo => photo.featured === true)
+            .map(projectImage)
+            .filter(Boolean);
+          previews.append(...photos);
+          const screenshot = projectImage(object(detail.screenshot));
+          if (screenshot) {
+            screenshot.classList.add('project-preview-screenshot');
+            previews.append(screenshot);
+          }
+          if (previews.children.length) card.append(previews);
         }
         if (caseStudy || photoLink) {
           const links = el('div', 'project-links');
@@ -198,12 +211,12 @@
     q('.nav a[href="#work"]').hidden = work.enabled === false;
     setText('#work-title', work.title);
     setText('.other-work', work.note);
-    const photoProjectIds = items(data.projectDirectory)
+    const projectsWithPhotos = items(data.projectDirectory)
       .map(object)
-      .filter(item => item.enabled !== false && (items(item.photos).length || object(item.screenshot).image))
-      .map(item => text(item.projectId).trim())
-      .filter(Boolean);
-    renderProjects(work, 'h3', photoProjectIds);
+      .filter(item => item.enabled !== false && text(item.projectId).trim()
+        && (items(item.photos).length || object(item.screenshot).image))
+      .map(item => [text(item.projectId).trim(), item]);
+    renderProjects(work, 'h3', new Map(projectsWithPhotos));
     const about = object(data.about);
     q('#about').hidden = about.enabled === false;
     q('.nav a[href="#about"]').hidden = about.enabled === false;

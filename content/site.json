@@ -244,7 +244,13 @@
       "photos": [
         {
           "image": "assets/uploads/images/data-for-good/d4gc-8604.webp",
-          "alt": "The winning team poses onstage with its prize."
+          "alt": "The winning team poses onstage with its prize.",
+          "featured": true
+        },
+        {
+          "image": "assets/uploads/images/data-for-good/d4gc-8318.webp",
+          "alt": "The team presents its project beside a screen.",
+          "featured": true
         },
         {
           "image": "assets/uploads/images/data-for-good/d4gc-7722.webp",
@@ -273,10 +279,6 @@
         {
           "image": "assets/uploads/images/data-for-good/d4gc-8314.webp",
           "alt": "Four team members present their project at the front of the room."
-        },
-        {
-          "image": "assets/uploads/images/data-for-good/d4gc-8318.webp",
-          "alt": "The team presents its project beside a screen."
         },
         {
           "image": "assets/uploads/images/data-for-good/d4gc-8329.webp",

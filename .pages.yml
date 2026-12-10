@@ -385,6 +385,12 @@
                   "label": "Photo description for screen readers",
                   "type": "string",
                   "required": true
+                },
+                {
+                  "name": "featured",
+                  "label": "Show on homepage project card",
+                  "type": "boolean",
+                  "required": false
                 }
               ]
             }
